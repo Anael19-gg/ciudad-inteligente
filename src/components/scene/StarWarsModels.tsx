@@ -438,63 +438,76 @@ function XWingModel({ attackMode = 0.7 }: { attackMode?: number }) {
               />
             </mesh>
 
-            {/* Red Five squadron stripes (5 iconic red hash marks on outer wing) */}
-            {[0.82, 1.0, 1.18, 1.36, 1.54].map((offset, idx) => (
-              <mesh key={`r5-${idx}`} position={[0.16, ySign * 0.04, zSign * offset]}>
-                <boxGeometry args={[0.68, 0.014, 0.1]} />
-                <meshStandardMaterial color="#9f382b" roughness={0.62} metalness={0.2} />
+            {/* Red Five squadron stripes (neatly fitted inside swept wing chord) */}
+            {[0.68, 0.88, 1.08, 1.28, 1.48].map((offset, idx) => (
+              <mesh key={`r5-${idx}`} position={[0.04, ySign * 0.042, zSign * offset]}>
+                <boxGeometry args={[0.42, 0.014, 0.085]} />
+                <meshStandardMaterial color="#a63628" roughness={0.58} metalness={0.22} />
               </mesh>
             ))}
 
             {/* Armored heat-sink radiator plate on wing root */}
-            <mesh position={[-0.18, ySign * 0.042, zSign * 0.56]}>
-              <boxGeometry args={[0.85, 0.024, 0.42]} />
+            <mesh position={[-0.14, ySign * 0.042, zSign * 0.42]}>
+              <boxGeometry args={[0.72, 0.024, 0.34]} />
               <meshStandardMaterial color="#737d82" roughness={0.5} metalness={0.55} />
             </mesh>
 
-            {/* Incom 4L4 Fusial Thrust Engine Nacelle */}
-            <group position={[-0.32, ySign * 0.08, zSign * 0.32]}>
+            {/* Incom 4L4 Fusial Thrust Engine Nacelle (clearly separated per S-foil) */}
+            <group position={[-0.3, ySign * 0.14, zSign * 0.42]}>
               {/* Main cylindrical cowling */}
-              <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
-                <cylinderGeometry args={[0.21, 0.22, 1.35, 16]} />
-                <meshStandardMaterial color="#7e888d" roughness={0.44} metalness={0.62} />
+              <mesh rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.19, 0.2, 1.32, 16]} />
+                <meshStandardMaterial color="#7e888d" roughness={0.42} metalness={0.64} />
               </mesh>
               {/* Dark intake ring & turbine face */}
-              <mesh position={[0.68, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-                <torusGeometry args={[0.2, 0.028, 8, 20]} />
-                <meshStandardMaterial color="#b4bec2" roughness={0.32} metalness={0.78} />
+              <mesh position={[0.66, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+                <torusGeometry args={[0.185, 0.026, 8, 20]} />
+                <meshStandardMaterial color="#b4bec2" roughness={0.3} metalness={0.78} />
               </mesh>
-              <mesh position={[0.64, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[0.18, 0.18, 0.05, 14]} />
+              <mesh position={[0.62, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.165, 0.165, 0.05, 14]} />
                 <meshStandardMaterial color="#1a2126" roughness={0.4} metalness={0.7} />
               </mesh>
               {/* Rear thruster nozzle */}
-              <mesh position={[-0.86, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[0.15, 0.19, 0.42, 14]} />
+              <mesh position={[-0.84, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.14, 0.18, 0.4, 14]} />
                 <meshStandardMaterial color="#3c464c" roughness={0.38} metalness={0.75} />
               </mesh>
               {/* Glowing pink-orange ion exhaust core */}
-              <mesh position={[-1.08, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
-                <circleGeometry args={[0.135, 14]} />
+              <mesh position={[-1.05, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
+                <circleGeometry args={[0.13, 14]} />
                 <meshBasicMaterial color="#ff9270" toneMapped={false} />
               </mesh>
-              <mesh position={[-1.09, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
-                <circleGeometry args={[0.08, 12]} />
-                <meshBasicMaterial color="#fff1e6" toneMapped={false} />
+              <mesh position={[-1.06, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
+                <circleGeometry args={[0.075, 12]} />
+                <meshBasicMaterial color="#fff4ec" toneMapped={false} />
               </mesh>
-              {/* Dynamic ion thrust plume when flying */}
+              {/* Dual-layer glowing ion thrust plume when flying */}
               {attackMode > 0.75 && (
-                <mesh position={[-1.58, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-                  <coneGeometry args={[0.14, 1.05, 12]} />
-                  <meshBasicMaterial
-                    color="#ff7452"
-                    transparent
-                    opacity={0.55}
-                    blending={THREE.AdditiveBlending}
-                    depthWrite={false}
-                    toneMapped={false}
-                  />
-                </mesh>
+                <group position={[-1.06, 0, 0]}>
+                  <mesh position={[-0.45, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                    <coneGeometry args={[0.11, 0.95, 12]} />
+                    <meshBasicMaterial
+                      color="#fff0dd"
+                      transparent
+                      opacity={0.78}
+                      blending={THREE.AdditiveBlending}
+                      depthWrite={false}
+                      toneMapped={false}
+                    />
+                  </mesh>
+                  <mesh position={[-0.72, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                    <coneGeometry args={[0.18, 1.55, 12]} />
+                    <meshBasicMaterial
+                      color="#ff5e3a"
+                      transparent
+                      opacity={0.48}
+                      blending={THREE.AdditiveBlending}
+                      depthWrite={false}
+                      toneMapped={false}
+                    />
+                  </mesh>
+                </group>
               )}
             </group>
 
@@ -655,6 +668,7 @@ export function MillenniumFalconModel({ boosting = false }: { boosting?: boolean
   const { map: hullMap, bumpMap: hullBump } = useMemo(() => getHullTextures(), [])
   const dishRef = useRef<THREE.Group>(null)
   const engineGlowRef = useRef<THREE.MeshBasicMaterial>(null)
+  const plumeGroupRef = useRef<THREE.Group>(null)
 
   // Sculpted tapered forward mandible geometry (port & starboard)
   const mandibleGeo = useMemo(() => {
@@ -715,9 +729,13 @@ export function MillenniumFalconModel({ boosting = false }: { boosting?: boolean
     if (dishRef.current) {
       dishRef.current.rotation.y = -0.35 + Math.sin(clock.elapsedTime * 0.55) * 0.28
     }
+    const pulse = 0.9 + Math.sin(clock.elapsedTime * (boosting ? 28 : 13)) * 0.1
     if (engineGlowRef.current) {
-      const pulse = 0.88 + Math.sin(clock.elapsedTime * (boosting ? 26 : 11)) * 0.12
-      engineGlowRef.current.opacity = (boosting ? 1.0 : 0.86) * pulse
+      engineGlowRef.current.opacity = (boosting ? 1.0 : 0.92) * pulse
+    }
+    if (plumeGroupRef.current) {
+      const boostScale = boosting ? 1.55 : 1.0
+      plumeGroupRef.current.scale.set(boostScale * (0.94 + pulse * 0.08), 1, 1)
     }
   })
 
@@ -1096,15 +1114,15 @@ export function MillenniumFalconModel({ boosting = false }: { boosting?: boolean
         </mesh>
       ))}
 
-      {/* ================= WIDE REAR SUBLIGHT ION DRIVE BANK ================= */}
+      {/* ================= WIDE REAR SUBLIGHT ION DRIVE BANK + BLUE PLASMA PLUME ================= */}
       {/* Rotate cylinder arc so the glowing thruster band wraps cleanly across the -X rear edge */}
       <group rotation={[0, -Math.PI / 2, 0]}>
         <mesh geometry={engineArcGeo}>
           <meshBasicMaterial
             ref={engineGlowRef}
-            color={boosting ? '#9af2ff' : '#4dd4ff'}
+            color={boosting ? '#b5f6ff' : '#45ccff'}
             transparent
-            opacity={0.92}
+            opacity={0.95}
             side={THREE.DoubleSide}
             toneMapped={false}
           />
@@ -1112,12 +1130,23 @@ export function MillenniumFalconModel({ boosting = false }: { boosting?: boolean
         <mesh geometry={engineCoreGeo}>
           <meshBasicMaterial color="#ffffff" side={THREE.DoubleSide} toneMapped={false} />
         </mesh>
-        {/* Outer additive plasma bloom around ion drive */}
-        <mesh scale={[1.03, 1.85, 1.03]} geometry={engineArcGeo}>
+        {/* Multi-layered wide volumetric electric-blue halo wrapping the rear hull */}
+        <mesh scale={[1.04, 2.3, 1.04]} geometry={engineArcGeo}>
           <meshBasicMaterial
-            color="#38c4ff"
+            color="#3ec4ff"
             transparent
-            opacity={boosting ? 0.46 : 0.24}
+            opacity={boosting ? 0.62 : 0.38}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+            toneMapped={false}
+          />
+        </mesh>
+        <mesh scale={[1.11, 4.2, 1.11]} geometry={engineArcGeo}>
+          <meshBasicMaterial
+            color="#1c8eff"
+            transparent
+            opacity={boosting ? 0.36 : 0.2}
             blending={THREE.AdditiveBlending}
             depthWrite={false}
             side={THREE.DoubleSide}
@@ -1137,12 +1166,48 @@ export function MillenniumFalconModel({ boosting = false }: { boosting?: boolean
         ))}
       </group>
 
-      {/* Engine cyan glow light */}
+      {/* Volumetric trailing blue ion thruster exhaust plumes streaming behind the rear arc */}
+      <group ref={plumeGroupRef} position={[-3.18, 0, 0]}>
+        {[-1.75, -1.05, -0.35, 0.35, 1.05, 1.75].map((zOff, idx) => {
+          const arcX = Math.abs(zOff) * 0.22
+          const len = (idx === 2 || idx === 3 ? 2.5 : idx === 1 || idx === 4 ? 2.1 : 1.55)
+          return (
+            <group key={`jet-${idx}`} position={[arcX, 0, zOff]}>
+              {/* White-hot inner ion jet */}
+              <mesh position={[-len * 0.32, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <coneGeometry args={[0.14, len * 0.65, 10]} />
+                <meshBasicMaterial
+                  color="#e4faff"
+                  transparent
+                  opacity={boosting ? 0.85 : 0.62}
+                  blending={THREE.AdditiveBlending}
+                  depthWrite={false}
+                  toneMapped={false}
+                />
+              </mesh>
+              {/* Wide electric-blue outer exhaust flame */}
+              <mesh position={[-len * 0.55, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <coneGeometry args={[0.32, len * 1.15, 12]} />
+                <meshBasicMaterial
+                  color="#26a8ff"
+                  transparent
+                  opacity={boosting ? 0.52 : 0.34}
+                  blending={THREE.AdditiveBlending}
+                  depthWrite={false}
+                  toneMapped={false}
+                />
+              </mesh>
+            </group>
+          )
+        })}
+      </group>
+
+      {/* Engine cyan-blue glow light */}
       <pointLight
-        position={[-3.8, 0.0, 0]}
-        color={boosting ? '#a8f4ff' : '#58d4ff'}
-        intensity={boosting ? 42 : 20}
-        distance={boosting ? 32 : 18}
+        position={[-4.2, 0.0, 0]}
+        color={boosting ? '#a8f4ff' : '#3ebeff'}
+        intensity={boosting ? 56 : 30}
+        distance={boosting ? 38 : 24}
         decay={2}
       />
     </group>

@@ -322,19 +322,19 @@ function buildOuterBlocks(): BuildingSpec[] {
       if (isOnRing(x, z, 9)) continue
       if (SPECIAL_TOWERS.some((tower) => Math.hypot(x - tower.x, z - tower.z) < 13)) continue
       if (OUTER_CLEARINGS.some((clearing) => Math.hypot(x - clearing.x, z - clearing.z) < clearing.r)) continue
-      if (rng() > 0.84) continue
+      if (rng() > 0.94) continue
 
       const zone: 'a' | 'b' | 'c' = x < -third ? 'c' : x > third ? 'b' : 'a'
       const core = 1 - Math.min(1, Math.hypot(x / (CITY_WIDTH / 2), z / (CITY_DEPTH / 2)))
       let h: number
       if (zone === 'b') {
-        h = 7 + rng() * 22 + core * rng() * 12
+        h = 8.5 + rng() * 25 + core * rng() * 14
       } else if (zone === 'a') {
-        h = 6 + rng() * 18 + core * rng() * 11
+        h = 7.5 + rng() * 20 + core * rng() * 13
       } else {
-        h = 3.8 + rng() * 11 + core * rng() * 6
+        h = 4.5 + rng() * 13 + core * rng() * 7
       }
-      if (rng() < 0.09) h += 8
+      if (rng() < 0.13) h += 10
 
       outer.push({
         x,
@@ -636,8 +636,8 @@ function InstancedBuildings({
         <meshStandardMaterial color={day ? '#9aa5aa' : '#1e2c34'} emissive={accent} emissiveIntensity={day ? 0.08 : 0.8} />
       </instancedMesh>
 
-      <instancedMesh ref={tankRef} args={[undefined, undefined, buildings.length]} castShadow>
-        <cylinderGeometry args={[1, 1, 1, 12]} />
+      <instancedMesh ref={tankRef} args={[undefined, undefined, buildings.length]}>
+        <cylinderGeometry args={[1, 1, 1, 10]} />
         <meshStandardMaterial color={day ? '#9eaab0' : '#35454e'} roughness={0.44} metalness={0.58} />
       </instancedMesh>
 
@@ -697,15 +697,15 @@ function InstancedTrees({ positions, day = false }: { positions: Vec3[]; day?: b
 
   return (
     <group>
-      <instancedMesh ref={trunkRef} args={[undefined, undefined, positions.length]} castShadow>
-        <cylinderGeometry args={[0.085, 0.145, 1.36, 7]} />
+      <instancedMesh ref={trunkRef} args={[undefined, undefined, positions.length]}>
+        <cylinderGeometry args={[0.085, 0.145, 1.36, 6]} />
         <meshStandardMaterial color={day ? '#5e4b38' : '#2a2822'} roughness={0.92} />
       </instancedMesh>
-      <instancedMesh ref={canopyRef} args={[undefined, undefined, positions.length]} castShadow receiveShadow>
+      <instancedMesh ref={canopyRef} args={[undefined, undefined, positions.length]} castShadow>
         <icosahedronGeometry args={[0.78, 1]} />
         <meshStandardMaterial color="#ffffff" roughness={0.86} />
       </instancedMesh>
-      <instancedMesh ref={crownRef} args={[undefined, undefined, positions.length]} castShadow>
+      <instancedMesh ref={crownRef} args={[undefined, undefined, positions.length]}>
         <icosahedronGeometry args={[0.72, 1]} />
         <meshStandardMaterial color="#ffffff" roughness={0.88} />
       </instancedMesh>
