@@ -88,10 +88,142 @@ function Motes() {
 
 function Exposure({ day }: { day: boolean }) {
   const gl = useThree((state) => state.gl)
+  const scene = useThree((state) => state.scene)
+
   useEffect(() => {
-    gl.toneMappingExposure = day ? 1.02 : 1.12
+    gl.toneMappingExposure = day ? 1.04 : 1.15
   }, [gl, day])
+
+  // Procedural equirectangular PBR environment map for realistic metallic & glass reflections
+  useEffect(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 512
+    canvas.height = 256
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height)
+    if (day) {
+      grad.addColorStop(0, '#3e7eb0')
+      grad.addColorStop(0.42, '#b9d8e4')
+      grad.addColorStop(0.5, '#f4efe2')
+      grad.addColorStop(0.56, '#7b8c92')
+      grad.addColorStop(1, '#313d42')
+    } else {
+      grad.addColorStop(0, '#040a14')
+      grad.addColorStop(0.4, '#0c1f30')
+      grad.addColorStop(0.5, '#1d3a4e')
+      grad.addColorStop(0.58, '#13222d')
+      grad.addColorStop(1, '#05090d')
+    }
+    ctx.fillStyle = grad
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+    // Key sun/moon specular lobe in the reflection map
+    const sunX = day ? 380 : 350
+    const sunY = day ? 66 : 74
+    const sunRadius = day ? 58 : 42
+    const sunGrad = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, sunRadius)
+    if (day) {
+      sunGrad.addColorStop(0, 'rgba(255, 250, 234, 1)')
+      sunGrad.addColorStop(0.35, 'rgba(255, 240, 210, 0.55)')
+      sunGrad.addColorStop(1, 'rgba(255, 240, 210, 0)')
+    } else {
+      sunGrad.addColorStop(0, 'rgba(210, 236, 255, 0.9)')
+      sunGrad.addColorStop(0.4, 'rgba(130, 185, 230, 0.35)')
+      sunGrad.addColorStop(1, 'rgba(80, 130, 180, 0)')
+    }
+    ctx.fillStyle = sunGrad
+    ctx.fillRect(sunX - sunRadius, sunY - sunRadius, sunRadius * 2, sunRadius * 2)
+
+    // Subtle city-horizon reflection bounce lights at night
+    if (!day) {
+      const bands = [
+        { x: 96, color: 'rgba(242, 201, 123, 0.28)' },
+        { x: 256, color: 'rgba(121, 227, 242, 0.34)' },
+        { x: 416, color: 'rgba(176, 160, 255, 0.3)' },
+      ]
+      for (const b of bands) {
+        const g = ctx.createRadialGradient(b.x, 140, 4, b.x, 140, 68)
+        g.addColorStop(0, b.color)
+        g.addColorStop(1, 'rgba(0,0,0,0)')
+        ctx.fillStyle = g
+        ctx.fillRect(b.x - 68, 72, 136, 136)
+      }
+    }
+
+    const eqTex = new THREE.CanvasTexture(canvas)
+    eqTex.mapping = THREE.EquirectangularReflectionMapping
+    eqTex.colorSpace = THREE.SRGBColorSpace
+
+    const pmrem = new THREE.PMREMGenerator(gl)
+    pmrem.compileEquirectangularShader()
+    const envRT = pmrem.fromEquirectangular(eqTex)
+
+    scene.environment = envRT.texture
+    scene.environmentIntensity = day ? 0.72 : 0.85
+
+    return () => {
+      scene.environment = null
+      envRT.dispose()
+      eqTex.dispose()
+      pmrem.dispose()
+    }
+  }, [gl, scene, day])
+
   return null
+}
+
+function StarField() {
+  const { positions, colors } = useMemo(() => {
+    const count = 900
+    const pos = new Float32Array(count * 3)
+    const col = new Float32Array(count * 3)
+    const palette = [
+      new THREE.Color('#ffffff'),
+      new THREE.Color('#d8ecff'),
+      new THREE.Color('#ffe8cc'),
+      new THREE.Color('#b8d6ff'),
+    ]
+    let seed = 918273
+    const next = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0
+      return seed / 4294967296
+    }
+    for (let i = 0; i < count; i += 1) {
+      const theta = next() * Math.PI * 2
+      const phi = Math.acos(0.14 + next() * 0.86)
+      const r = 1280 + next() * 110
+      pos[i * 3] = r * Math.sin(phi) * Math.cos(theta)
+      pos[i * 3 + 1] = r * Math.cos(phi)
+      pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta)
+      const c = palette[Math.floor(next() * palette.length)]
+      const b = 0.55 + next() * 0.45
+      col[i * 3] = c.r * b
+      col[i * 3 + 1] = c.g * b
+      col[i * 3 + 2] = c.b * b
+    }
+    return { positions: pos, colors: col }
+  }, [])
+
+  return (
+    <points frustumCulled={false}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+        <bufferAttribute attach="attributes-color" args={[colors, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        size={2.8}
+        sizeAttenuation
+        vertexColors
+        transparent
+        opacity={0.78}
+        depthWrite={false}
+        fog={false}
+        toneMapped={false}
+      />
+    </points>
+  )
 }
 
 function SkyDome({ day }: { day: boolean }) {
@@ -144,11 +276,25 @@ function Atmosphere({ day }: { day: boolean }) {
   return (
     <>
       <color attach="background" args={['#05080d']} />
-      <fog attach="fog" args={['#05080d', 380, 1250]} />
-      <ambientLight intensity={0.62} color="#b4cbd9" />
-      <hemisphereLight args={['#3c5d6c', '#05080b', 0.95]} />
-      <directionalLight position={[38, 72, 52]} intensity={2.3} color="#d7e8f7" />
-      <directionalLight position={[-54, 34, -46]} intensity={0.7} color="#7d8dff" />
+      <fog attach="fog" args={['#060b12', 420, 1320]} />
+      <ambientLight intensity={0.48} color="#aec8d8" />
+      <hemisphereLight args={['#44697a', '#060a0e', 0.92]} />
+      <directionalLight
+        position={[75, 118, 86]}
+        intensity={2.45}
+        color="#d7e9fa"
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-280}
+        shadow-camera-right={280}
+        shadow-camera-top={220}
+        shadow-camera-bottom={-220}
+        shadow-camera-near={20}
+        shadow-camera-far={480}
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.04}
+      />
+      <directionalLight position={[-68, 42, -56]} intensity={0.75} color="#7d95ff" />
       <pointLight position={[-14, 12, -24]} intensity={32} distance={32} decay={2} color="#5fd8ff" />
       <pointLight position={[160, 15, -30]} intensity={26} distance={32} decay={2} color="#9080ff" />
       <pointLight position={[-155, 38, 55]} intensity={150} distance={160} decay={2} color="#ffcf9b" />
@@ -241,6 +387,7 @@ export function AtlasCanvas({
       >
         <Atmosphere day={day} />
         <SkyDome day={day} />
+        {!day && <StarField />}
         <Exposure day={day} />
         <CameraRig view={view} nonce={nonce} />
         <AdaptiveDpr />

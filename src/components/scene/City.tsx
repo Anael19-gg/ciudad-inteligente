@@ -443,6 +443,8 @@ function InstancedBuildings({
   const padRef = useRef<THREE.InstancedMesh>(null)
   const signRef = useRef<THREE.InstancedMesh>(null)
   const solarRef = useRef<THREE.InstancedMesh>(null)
+  const tankRef = useRef<THREE.InstancedMesh>(null)
+  const beaconRef = useRef<THREE.InstancedMesh>(null)
 
   useLayoutEffect(() => {
     if (
@@ -455,7 +457,9 @@ function InstancedBuildings({
       !neonRef.current ||
       !padRef.current ||
       !signRef.current ||
-      !solarRef.current
+      !solarRef.current ||
+      !tankRef.current ||
+      !beaconRef.current
     ) {
       return
     }
@@ -531,6 +535,21 @@ function InstancedBuildings({
       scale.set(hasSolar ? b.w * 0.42 : 0.0001, hasSolar ? 0.06 : 0.0001, hasSolar ? b.d * 0.25 : 0.0001)
       matrix.compose(position, solarQuat, scale)
       solarRef.current!.setMatrixAt(i, matrix)
+
+      // Rooftop cylindrical HVAC chiller / water tower on medium-to-tall buildings
+      const hasTank = b.h > 10 && i % 3 === 1
+      const tankR = hasTank ? Math.min(0.68, b.w * 0.13) : 0.0001
+      const tankH = hasTank ? 0.9 + (i % 3) * 0.28 : 0.0001
+      position.set(b.x + b.w * 0.2, b.h + 0.3 + (crown ? crownH : 0) + tankH / 2, b.z - b.d * 0.2)
+      scale.set(tankR, tankH, tankR)
+      matrix.compose(position, quaternion, scale)
+      tankRef.current!.setMatrixAt(i, matrix)
+
+      // Aviation obstruction red beacon at the tip of tall skyscraper antennas
+      position.set(b.x - b.w * 0.18, b.h + 0.3 + (crown ? crownH : 0) + antennaH + 0.1, b.z - b.d * 0.14)
+      scale.set(hasAntenna ? 0.12 : 0.0001, hasAntenna ? 0.12 : 0.0001, hasAntenna ? 0.12 : 0.0001)
+      matrix.compose(position, quaternion, scale)
+      beaconRef.current!.setMatrixAt(i, matrix)
     })
     meshRef.current.instanceMatrix.needsUpdate = true
     roofRef.current.instanceMatrix.needsUpdate = true
@@ -542,6 +561,8 @@ function InstancedBuildings({
     padRef.current.instanceMatrix.needsUpdate = true
     signRef.current.instanceMatrix.needsUpdate = true
     solarRef.current.instanceMatrix.needsUpdate = true
+    tankRef.current.instanceMatrix.needsUpdate = true
+    beaconRef.current.instanceMatrix.needsUpdate = true
     if (meshRef.current.instanceColor) meshRef.current.instanceColor.needsUpdate = true
     if (roofRef.current.instanceColor) roofRef.current.instanceColor.needsUpdate = true
     if (baseRef.current.instanceColor) baseRef.current.instanceColor.needsUpdate = true
@@ -553,8 +574,8 @@ function InstancedBuildings({
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial
           map={facade}
-          roughness={day ? 0.82 : 0.48}
-          metalness={day ? 0.05 : 0.38}
+          roughness={day ? 0.56 : 0.36}
+          metalness={day ? 0.22 : 0.48}
           emissive={emissive}
           emissiveIntensity={emissiveIntensity}
           emissiveMap={texture}
@@ -612,6 +633,16 @@ function InstancedBuildings({
         <cylinderGeometry args={[1, 1, 1, 18]} />
         <meshStandardMaterial color={day ? '#9aa5aa' : '#1e2c34'} emissive={accent} emissiveIntensity={day ? 0.08 : 0.8} />
       </instancedMesh>
+
+      <instancedMesh ref={tankRef} args={[undefined, undefined, buildings.length]} castShadow>
+        <cylinderGeometry args={[1, 1, 1, 12]} />
+        <meshStandardMaterial color={day ? '#9eaab0' : '#35454e'} roughness={0.44} metalness={0.58} />
+      </instancedMesh>
+
+      <instancedMesh ref={beaconRef} args={[undefined, undefined, buildings.length]}>
+        <sphereGeometry args={[1, 8, 8]} />
+        <meshBasicMaterial color="#ff4a44" toneMapped={false} />
+      </instancedMesh>
     </group>
   )
 }
@@ -619,45 +650,114 @@ function InstancedBuildings({
 function InstancedTrees({ positions, day = false }: { positions: Vec3[]; day?: boolean }) {
   const trunkRef = useRef<THREE.InstancedMesh>(null)
   const canopyRef = useRef<THREE.InstancedMesh>(null)
+  const crownRef = useRef<THREE.InstancedMesh>(null)
 
   useLayoutEffect(() => {
-    if (!trunkRef.current || !canopyRef.current) return
+    if (!trunkRef.current || !canopyRef.current || !crownRef.current) return
     const matrix = new THREE.Matrix4()
     const position = new THREE.Vector3()
     const quaternion = new THREE.Quaternion()
     const scale = new THREE.Vector3()
     const color = new THREE.Color()
+    const palette = day
+      ? ['#397652', '#49895e', '#316a4b', '#559164', '#417e58']
+      : ['#1b453d', '#245448', '#2a5d4f', '#193e38', '#214d43']
+
     positions.forEach(([x, y, z], index) => {
-      const size = 0.82 + (index % 5) * 0.11
-      position.set(x, y + 0.65 * size, z)
+      const size = 0.82 + (index % 5) * 0.12
+      const rotY = (index * 1.37) % (Math.PI * 2)
+      quaternion.setFromEuler(new THREE.Euler(0, rotY, 0))
+
+      position.set(x, y + 0.68 * size, z)
       scale.set(size, size, size)
       matrix.compose(position, quaternion, scale)
       trunkRef.current!.setMatrixAt(index, matrix)
 
-      position.set(x, y + 1.75 * size, z)
-      scale.set(size * 1.06, size * 1.15, size * 1.06)
+      position.set(x, y + 1.72 * size, z)
+      scale.set(size * 1.12, size * 1.08, size * 1.12)
       matrix.compose(position, quaternion, scale)
       canopyRef.current!.setMatrixAt(index, matrix)
-      const palette = day
-        ? ['#3f7c5a', '#4d8a62', '#356e51', '#568f66']
-        : ['#1c463f', '#245248', '#2a5b4d', '#1b403a']
       canopyRef.current!.setColorAt(index, color.set(palette[index % palette.length]))
+
+      // Secondary offset upper foliage cluster for natural organic silhouette
+      position.set(x + Math.cos(rotY) * 0.24 * size, y + 2.28 * size, z + Math.sin(rotY) * 0.24 * size)
+      scale.set(size * 0.72, size * 0.76, size * 0.72)
+      matrix.compose(position, quaternion, scale)
+      crownRef.current!.setMatrixAt(index, matrix)
+      crownRef.current!.setColorAt(index, color.set(palette[(index + 2) % palette.length]))
     })
     trunkRef.current.instanceMatrix.needsUpdate = true
     canopyRef.current.instanceMatrix.needsUpdate = true
+    crownRef.current.instanceMatrix.needsUpdate = true
     if (canopyRef.current.instanceColor) canopyRef.current.instanceColor.needsUpdate = true
+    if (crownRef.current.instanceColor) crownRef.current.instanceColor.needsUpdate = true
   }, [positions, day])
 
   return (
     <group>
       <instancedMesh ref={trunkRef} args={[undefined, undefined, positions.length]} castShadow>
-        <cylinderGeometry args={[0.09, 0.14, 1.3, 6]} />
-        <meshStandardMaterial color={day ? '#5f4d3a' : '#2b2a23'} roughness={0.9} />
+        <cylinderGeometry args={[0.085, 0.145, 1.36, 7]} />
+        <meshStandardMaterial color={day ? '#5e4b38' : '#2a2822'} roughness={0.92} />
       </instancedMesh>
-      <instancedMesh ref={canopyRef} args={[undefined, undefined, positions.length]} castShadow>
-        <icosahedronGeometry args={[0.82, 0]} />
-        <meshStandardMaterial color="#ffffff" roughness={0.88} flatShading />
+      <instancedMesh ref={canopyRef} args={[undefined, undefined, positions.length]} castShadow receiveShadow>
+        <icosahedronGeometry args={[0.78, 1]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.86} />
       </instancedMesh>
+      <instancedMesh ref={crownRef} args={[undefined, undefined, positions.length]} castShadow>
+        <icosahedronGeometry args={[0.72, 1]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.88} />
+      </instancedMesh>
+    </group>
+  )
+}
+
+const SKY_CLOUD_SPECS = [
+  { x: -165, y: 108, z: -78, s: 1.35, speed: 0.9 },
+  { x: -55, y: 118, z: -102, s: 1.55, speed: 0.75 },
+  { x: 92, y: 112, z: -85, s: 1.4, speed: 1.05 },
+  { x: 190, y: 105, z: 32, s: 1.25, speed: 0.85 },
+  { x: -135, y: 114, z: 68, s: 1.45, speed: 0.95 },
+  { x: 24, y: 122, z: 88, s: 1.6, speed: 0.8 },
+]
+
+function SkyClouds({ day }: { day: boolean }) {
+  const group = useRef<THREE.Group>(null)
+
+  useFrame((_, delta) => {
+    if (!group.current) return
+    const step = Math.min(delta, 0.1)
+    group.current.children.forEach((child, idx) => {
+      const spec = SKY_CLOUD_SPECS[idx]
+      child.position.x += spec.speed * step
+      if (child.position.x > 290) child.position.x = -290
+    })
+  })
+
+  return (
+    <group ref={group}>
+      {SKY_CLOUD_SPECS.map((c, idx) => (
+        <group key={idx} position={[c.x, c.y, c.z]} scale={c.s}>
+          {[
+            [0, 0, 0, 12, 4.2, 7.5],
+            [-9, -0.6, 1.4, 8.5, 3.4, 6.2],
+            [9.5, -0.4, -1.2, 9.2, 3.6, 6.4],
+            [3.2, 1.8, 0.8, 7.2, 3.2, 5.4],
+            [-4.2, 1.4, -1.1, 6.8, 2.9, 5.2],
+          ].map(([px, py, pz, sx, sy, sz], pIdx) => (
+            <mesh key={pIdx} position={[px, py, pz]} scale={[sx, sy, sz]}>
+              <sphereGeometry args={[1, 14, 10]} />
+              <meshStandardMaterial
+                color={day ? '#f2f6f8' : '#18283a'}
+                roughness={0.96}
+                metalness={0.02}
+                transparent
+                opacity={day ? 0.56 : 0.24}
+                depthWrite={false}
+              />
+            </mesh>
+          ))}
+        </group>
+      ))}
     </group>
   )
 }
@@ -2217,6 +2317,7 @@ export function City({ day = false }: { day?: boolean }) {
       <TrafficVehicles />
       <Pedestrians />
       <AirTraffic day={day} />
+      <SkyClouds day={day} />
       <IndustryAndResidential day={day} />
       <ZoneDistricts day={day} />
       <Decorations day={day} />
