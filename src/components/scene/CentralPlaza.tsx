@@ -390,15 +390,19 @@ export function CentralPlaza({ day = false }: { day?: boolean }) {
         <ringGeometry args={[7.4, 7.9, 48]} />
         <meshBasicMaterial color={day ? '#8edbe2' : '#6edce8'} transparent opacity={day ? 0.28 : 0.55} toneMapped={false} />
       </mesh>
-      {[0, Math.PI / 2].map((angle) => (
-        <mesh key={angle} position={[0, 0.16, 0]} rotation={[0, angle, 0]}>
-          <boxGeometry args={[PLAZA_WIDTH - 2.4, 0.02, 2.4]} />
-          <meshStandardMaterial color={day ? '#737f80' : '#223137'} roughness={0.88} />
-        </mesh>
-      ))}
-      {[Math.PI / 4, -Math.PI / 4].map((angle) => (
-        <mesh key={angle} position={[0, 0.16, 0]} rotation={[0, angle, 0]}>
-          <boxGeometry args={[PLAZA_WIDTH - 7.2, 0.02, 1.7]} />
+      {/* East-West and North-South walkways strictly inside plaza bounds */}
+      <mesh position={[0, 0.16, 0]}>
+        <boxGeometry args={[PLAZA_WIDTH - 2.4, 0.02, 2.4]} />
+        <meshStandardMaterial color={day ? '#737f80' : '#223137'} roughness={0.88} />
+      </mesh>
+      <mesh position={[0, 0.16, 0]}>
+        <boxGeometry args={[2.4, 0.02, PLAZA_DEPTH - 2.4]} />
+        <meshStandardMaterial color={day ? '#737f80' : '#223137'} roughness={0.88} />
+      </mesh>
+      {/* Diagonal corner walkways strictly clipped inside the 46x20 plaza */}
+      {[0.38, -0.38].map((angle) => (
+        <mesh key={angle} position={[0, 0.158, 0]} rotation={[0, angle, 0]}>
+          <boxGeometry args={[36, 0.02, 1.55]} />
           <meshStandardMaterial color={day ? '#737f80' : '#223137'} roughness={0.88} />
         </mesh>
       ))}

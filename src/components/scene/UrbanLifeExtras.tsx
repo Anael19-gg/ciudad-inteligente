@@ -3,40 +3,42 @@ import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 
 const CAFE_CLUSTERS: { x: number; z: number; umbrella: string }[] = [
-  { x: -12, z: 57.5, umbrella: '#b85442' },
-  { x: -7, z: 57.5, umbrella: '#2e5d7a' },
-  { x: 7, z: 57.5, umbrella: '#c89b4b' },
-  { x: 12, z: 57.5, umbrella: '#4b7a5e' },
-  { x: -12, z: 68.5, umbrella: '#2e5d7a' },
-  { x: 12, z: 68.5, umbrella: '#b85442' },
-  { x: -50, z: 11.4, umbrella: '#b85442' },
-  { x: -46, z: 11.4, umbrella: '#d1b78a' },
-  { x: 34, z: 11.4, umbrella: '#2e5d7a' },
-  { x: 38, z: 11.4, umbrella: '#c89b4b' },
-  { x: -50, z: -11.4, umbrella: '#4b7a5e' },
-  { x: 34, z: -11.4, umbrella: '#b85442' },
-  { x: 92, z: 11.4, umbrella: '#2e5d7a' },
-  { x: -92, z: 11.4, umbrella: '#c89b4b' },
+  // Central Plaza open clear pockets (verified clear of fountain, walkways, planters & solar pergola)
+  { x: -13.2, z: 57.2, umbrella: '#b85442' },
+  { x: -13.2, z: 68.6, umbrella: '#2e5d7a' },
+  { x: -18.2, z: 68.6, umbrella: '#c89b4b' },
+  { x: 13.2, z: 68.6, umbrella: '#4b7a5e' },
+  { x: 18.2, z: 68.6, umbrella: '#b85442' },
+  // Main Avenue clear sidewalk pockets (verified clear of bus stops, trees & street lamps)
+  { x: -55, z: 12.2, umbrella: '#b85442' },
+  { x: -46, z: 12.2, umbrella: '#d1b78a' },
+  { x: 31, z: 12.2, umbrella: '#2e5d7a' },
+  { x: 56, z: 12.2, umbrella: '#c89b4b' },
+  { x: -55, z: -12.2, umbrella: '#4b7a5e' },
+  { x: 31, z: -12.2, umbrella: '#b85442' },
+  { x: 92, z: 12.2, umbrella: '#2e5d7a' },
+  { x: -92, z: 12.2, umbrella: '#c89b4b' },
 ]
 
 const KIOSK_SPECS: { x: number; z: number; rot: number; awning: string; sign: string }[] = [
-  { x: -18, z: 56.5, rot: 0, awning: '#b84b3e', sign: '#ffd58a' },
-  { x: 18, z: 56.5, rot: 0, awning: '#2e6a80', sign: '#7ce8ff' },
-  { x: -44, z: -11.8, rot: Math.PI, awning: '#4c7b5c', sign: '#b0ffcf' },
-  { x: 46, z: 11.8, rot: 0, awning: '#b6853c', sign: '#ffe09e' },
-  { x: 88, z: -11.8, rot: Math.PI, awning: '#5b528c', sign: '#c8beff' },
-  { x: -88, z: -11.8, rot: Math.PI, awning: '#9e5344', sign: '#ffd0a6' },
+  // Central Plaza west-north open pocket (far from SolarPergola at x=16, z=56)
+  { x: -17.8, z: 56.8, rot: 0, awning: '#b84b3e', sign: '#ffd58a' },
+  // Avenue sidewalk pockets clear of bus stops & buildings
+  { x: -32, z: -12.4, rot: Math.PI, awning: '#4c7b5c', sign: '#b0ffcf' },
+  { x: 48, z: 12.4, rot: 0, awning: '#b6853c', sign: '#ffe09e' },
+  { x: 88, z: -12.4, rot: Math.PI, awning: '#5b528c', sign: '#c8beff' },
+  { x: -88, z: -12.4, rot: Math.PI, awning: '#9e5344', sign: '#ffd0a6' },
 ]
 
 const TOTEM_SPECS: { x: number; z: number; accent: string }[] = [
-  { x: -32, z: 10.1, accent: '#79e3f2' },
-  { x: 32, z: -10.1, accent: '#79e3f2' },
-  { x: -74, z: 10.1, accent: '#f2c97b' },
-  { x: 74, z: -10.1, accent: '#b0a0ff' },
-  { x: -112, z: 10.1, accent: '#f2c97b' },
-  { x: 112, z: -10.1, accent: '#b0a0ff' },
-  { x: 148, z: 10.1, accent: '#b0a0ff' },
-  { x: -148, z: -10.1, accent: '#f2c97b' },
+  { x: -34, z: 10.2, accent: '#79e3f2' },
+  { x: 34, z: -10.2, accent: '#79e3f2' },
+  { x: -74, z: 10.2, accent: '#f2c97b' },
+  { x: 74, z: -10.2, accent: '#b0a0ff' },
+  { x: -112, z: 10.2, accent: '#f2c97b' },
+  { x: 112, z: -10.2, accent: '#b0a0ff' },
+  { x: 148, z: 10.2, accent: '#b0a0ff' },
+  { x: -148, z: -10.2, accent: '#f2c97b' },
 ]
 
 const PLANTER_POSITIONS: [number, number][] = [

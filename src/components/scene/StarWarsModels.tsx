@@ -1659,13 +1659,13 @@ export function DroidDuoWalk() {
   const progress = useRef(18)
   useCursor(hovered)
 
-  // Prominent sidewalk promenade right along Central Plaza & Main Avenue South
+  // Clear central sidewalk promenade (z=8.4..9.4, completely clear of lamps/cafes/kiosks)
   const waypoints = useMemo<[number, number][]>(
     () => [
-      [-55, 8.6],
-      [55, 8.6],
-      [55, 11.4],
-      [-55, 11.4],
+      [-55, 8.4],
+      [55, 8.4],
+      [55, 9.4],
+      [-55, 9.4],
     ],
     [],
   )
