@@ -86,11 +86,13 @@ function ZonePanel({
   initialLayer,
   onClose,
   onSelect,
+  onChangeLayer,
 }: {
   zone: Zone
   initialLayer?: LayerId
   onClose: () => void
   onSelect: (selection: Selection) => void
+  onChangeLayer?: (layer: LayerId) => void
 }) {
   const [tab, setTab] = useState<LayerId>(initialLayer ?? 'infra')
   const bodyRef = useRef<HTMLDivElement>(null)
@@ -104,6 +106,11 @@ function ZonePanel({
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: 0 })
   }, [tab])
+
+  const handleTabChange = (next: LayerId) => {
+    setTab(next)
+    onChangeLayer?.(next)
+  }
 
   return (
     <PanelShell accent={zone.accent} onClose={onClose} label={`Zona ${zone.code}: ${zone.name}`}>
@@ -123,7 +130,7 @@ function ZonePanel({
         </div>
       </div>
 
-      <ZoneTabs active={tab} onChange={setTab} />
+      <ZoneTabs active={tab} onChange={handleTabChange} />
 
       <div className="panel__body" ref={bodyRef} role="tabpanel" aria-label={layer.name}>
         <div className="layer-head">
@@ -238,10 +245,12 @@ export function InfoPanel({
   selection,
   onClose,
   onSelect,
+  onChangeLayer,
 }: {
   selection: Selection
   onClose: () => void
   onSelect: (selection: Selection) => void
+  onChangeLayer?: (layer: LayerId) => void
 }) {
   if (!selection) return null
   if (selection.type === 'zone') {
@@ -251,6 +260,7 @@ export function InfoPanel({
         initialLayer={selection.layer}
         onClose={onClose}
         onSelect={onSelect}
+        onChangeLayer={onChangeLayer}
       />
     )
   }

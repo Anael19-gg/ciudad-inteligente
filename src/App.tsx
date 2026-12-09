@@ -40,30 +40,48 @@ export default function App() {
     setNonce((value) => value + 1)
   }, [])
 
+  const selectLayer = useCallback((layer: LayerId) => {
+    setDocLayers({
+      infra: false,
+      risk: false,
+      legal: false,
+      ip: false,
+      [layer]: true,
+    })
+    setSelection((current) =>
+      current?.type === 'zone' ? { ...current, layer } : current,
+    )
+  }, [])
+
+  const activeDocLayer: LayerId =
+    (['infra', 'risk', 'legal', 'ip'] as LayerId[]).find((id) => docLayers[id]) ?? 'infra'
+
   const handleSelect = useCallback(
     (next: Selection) => {
-      setSelection(next)
       setMode('free')
       if (next?.type === 'zone') {
-        if (next.layer) {
-          setDocLayers({
-            infra: false,
-            risk: false,
-            legal: false,
-            ip: false,
-            [next.layer]: true,
-          })
-        }
+        const layer = next.layer ?? activeDocLayer
+        setSelection({ ...next, layer })
+        setDocLayers({
+          infra: false,
+          risk: false,
+          legal: false,
+          ip: false,
+          [layer]: true,
+        })
         flyTo(ZONE_BY_ID[next.zone].camera)
       } else if (next?.type === 'cloud') {
+        setSelection(next)
         flyTo(CLOUD_BY_ID[next.cloud].camera)
       } else if (next?.type === 'clouds') {
+        setSelection(next)
         flyTo(CLOUDS_VIEW)
       } else {
+        setSelection(next)
         flyTo(OVERVIEW_VIEW)
       }
     },
-    [flyTo],
+    [flyTo, activeDocLayer],
   )
 
   const goHome = useCallback(() => {
@@ -149,15 +167,7 @@ export default function App() {
             activeZone={selection?.type === 'zone' ? selection.zone : null}
             layers={docLayers}
             onToggle={() => setDocVisible((value) => !value)}
-            onToggleLayer={(layer) =>
-              setDocLayers({
-                infra: false,
-                risk: false,
-                legal: false,
-                ip: false,
-                [layer]: true,
-              })
-            }
+            onToggleLayer={selectLayer}
           />
         )}
         <TourBar
@@ -175,6 +185,7 @@ export default function App() {
             selection={selection}
             onClose={() => setSelection(null)}
             onSelect={handleSelect}
+            onChangeLayer={selectLayer}
           />
         )}
       </div>
