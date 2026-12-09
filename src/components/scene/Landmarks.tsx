@@ -4,7 +4,7 @@ import { Line, RoundedBox } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import type { Selection } from '../../data/project'
 import { AVENUE_SIGNALS, getMainSignal } from './signals'
-import { LightsaberEgg, MillenniumFalconFlight, XWingEgg } from './StarWarsModels'
+import { DroidDuoWalk, LightsaberEgg, MillenniumFalconFlight, XWingEgg } from './StarWarsModels'
 
 function TrafficLight({ position }: { position: [number, number, number] }) {
   const materials = useRef<THREE.MeshBasicMaterial[]>([])
@@ -574,6 +574,7 @@ export function Landmarks({ onSelect }: { onSelect: (selection: Selection) => vo
       <SecurityHQ onSelect={onSelect} />
       <XWingEgg position={[157, 12.0, -28]} />
       <MillenniumFalconFlight />
+      <DroidDuoWalk />
       <LprArch x={120} color="#b0a0ff" />
       <PtzCamera position={[148, 0, -44]} rotation={2.1} beam />
       <PtzCamera position={[174, 0, -42]} rotation={2.8} />

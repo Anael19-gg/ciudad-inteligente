@@ -995,18 +995,99 @@ export function MillenniumFalconModel({ boosting = false }: { boosting?: boolean
         </group>
       ))}
 
-      {/* ================= DORSAL HULL GREEBLES & CONDUIT PIPES ================= */}
+      {/* ================= DORSAL HULL GREEBLES, ARMOR RIBS & CONDUIT PIPES ================= */}
+      {/* Radial wedge armor seam ribs across the upper saucer */}
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => {
+        const ang = (idx / 8) * Math.PI * 2 + 0.35
+        return (
+          <mesh
+            key={`rib-${idx}`}
+            position={[Math.cos(ang) * 1.95, 0.37, Math.sin(ang) * 1.95]}
+            rotation={[0, -ang, -0.14]}
+          >
+            <boxGeometry args={[1.55, 0.045, 0.09]} />
+            <meshStandardMaterial color="#8f9692" roughness={0.55} metalness={0.48} />
+          </mesh>
+        )
+      })}
+
+      {/* Recessed open mechanical greeble bays on dorsal saucer (matching reference photo) */}
       {[
-        { pos: [-0.45, 0.44, -1.65] as [number, number, number], size: [0.68, 0.09, 0.46] as [number, number, number] },
-        { pos: [-0.55, 0.44, 1.55] as [number, number, number], size: [0.62, 0.09, 0.42] as [number, number, number] },
-        { pos: [0.35, 0.44, -1.95] as [number, number, number], size: [0.55, 0.07, 0.35] as [number, number, number] },
-        { pos: [-1.45, 0.44, 0] as [number, number, number], size: [0.95, 0.08, 0.52] as [number, number, number] },
-      ].map((g, idx) => (
-        <mesh key={`greeble-${idx}`} position={g.pos}>
-          <boxGeometry args={g.size} />
-          <meshStandardMaterial color="#969d99" roughness={0.58} metalness={0.44} />
-        </mesh>
+        [-0.45, 0.43, -1.65],
+        [-0.55, 0.43, 1.55],
+        [0.42, 0.43, -1.92],
+        [-1.38, 0.43, 0],
+      ].map(([gx, gy, gz], idx) => (
+        <group key={`greeble-${idx}`} position={[gx, gy, gz]}>
+          <mesh>
+            <boxGeometry args={[0.66, 0.06, 0.46]} />
+            <meshStandardMaterial color="#252c2f" roughness={0.78} metalness={0.55} />
+          </mesh>
+          <mesh position={[-0.14, 0.035, 0.06]}>
+            <boxGeometry args={[0.26, 0.05, 0.22]} />
+            <meshStandardMaterial color="#969d99" roughness={0.52} metalness={0.52} />
+          </mesh>
+          <mesh position={[0.16, 0.035, -0.08]}>
+            <cylinderGeometry args={[0.09, 0.09, 0.05, 10]} />
+            <meshStandardMaterial color="#646d6e" roughness={0.45} metalness={0.68} />
+          </mesh>
+        </group>
       ))}
+
+      {/* Inner & outer mandible recessed mechanical side trenches */}
+      {[-1, 1].map((side) => (
+        <group key={`trench-${side}`}>
+          <mesh position={[2.85, 0.01, side * 0.56]}>
+            <boxGeometry args={[2.35, 0.14, 0.08]} />
+            <meshStandardMaterial color="#2a3135" roughness={0.7} metalness={0.6} />
+          </mesh>
+          <mesh position={[2.85, 0.01, side * 1.48]} rotation={[0, side * 0.16, 0]}>
+            <boxGeometry args={[2.35, 0.14, 0.08]} />
+            <meshStandardMaterial color="#2a3135" roughness={0.7} metalness={0.6} />
+          </mesh>
+          {/* Red-oxide weathered armor patch on rear-side saucer */}
+          <mesh position={[-1.05, 0.42, side * 1.98]} rotation={[0, side * 0.45, 0]}>
+            <boxGeometry args={[0.58, 0.025, 0.34]} />
+            <meshStandardMaterial color="#8c4235" roughness={0.72} metalness={0.22} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Ventral quad laser turret & landing gear bay housings */}
+      <group position={[0, -0.43, 0]}>
+        <mesh>
+          <cylinderGeometry args={[0.42, 0.52, 0.1, 18]} />
+          <meshStandardMaterial color="#8f9692" roughness={0.55} metalness={0.48} />
+        </mesh>
+        <mesh position={[0, -0.055, 0]}>
+          <cylinderGeometry args={[0.26, 0.3, 0.04, 8]} />
+          <meshPhysicalMaterial color="#0e1c24" roughness={0.12} metalness={0.4} clearcoat={1} />
+        </mesh>
+      </group>
+      {/* Subtle underside repulsor lift glow for night visibility */}
+      <mesh position={[0, -0.45, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.8, 1.35, 24]} />
+        <meshBasicMaterial
+          color="#6ad8ff"
+          transparent
+          opacity={0.22}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          side={THREE.DoubleSide}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Navigation wingtip beacons (port red, starboard green) */}
+      <mesh position={[-0.08, 0.14, -3.38]}>
+        <sphereGeometry args={[0.065, 8, 8]} />
+        <meshBasicMaterial color="#ff4a44" toneMapped={false} />
+      </mesh>
+      <mesh position={[-0.08, 0.14, 3.38]}>
+        <sphereGeometry args={[0.065, 8, 8]} />
+        <meshBasicMaterial color="#4eff9b" toneMapped={false} />
+      </mesh>
+
       {/* Metallic conduit pipes across dorsal saucer */}
       {[-0.65, 0.65].map((zOff) => (
         <mesh key={`pipe-${zOff}`} position={[0.4, 0.45, zOff * 1.45]} rotation={[0, zOff * 0.25, Math.PI / 2]}>
@@ -1023,13 +1104,25 @@ export function MillenniumFalconModel({ boosting = false }: { boosting?: boolean
             ref={engineGlowRef}
             color={boosting ? '#9af2ff' : '#4dd4ff'}
             transparent
-            opacity={0.9}
+            opacity={0.92}
             side={THREE.DoubleSide}
             toneMapped={false}
           />
         </mesh>
         <mesh geometry={engineCoreGeo}>
-          <meshBasicMaterial color="#e8fcff" side={THREE.DoubleSide} toneMapped={false} />
+          <meshBasicMaterial color="#ffffff" side={THREE.DoubleSide} toneMapped={false} />
+        </mesh>
+        {/* Outer additive plasma bloom around ion drive */}
+        <mesh scale={[1.03, 1.85, 1.03]} geometry={engineArcGeo}>
+          <meshBasicMaterial
+            color="#38c4ff"
+            transparent
+            opacity={boosting ? 0.46 : 0.24}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+            toneMapped={false}
+          />
         </mesh>
         {/* Vertical thruster baffles along the ion drive bank */}
         {[-0.62, -0.42, -0.22, 0, 0.22, 0.42, 0.62].map((ang) => (
@@ -1139,3 +1232,463 @@ export function MillenniumFalconFlight() {
     </group>
   )
 }
+
+/* ============================================================================
+ * 4. C-3PO & R2-D2 WALKING DUO (Sculpted realistic gold protocol droid + astromech)
+ * ========================================================================== */
+function C3POModel({ phase = 0 }: { phase?: number }) {
+  const bodyRef = useRef<THREE.Group>(null)
+  const headRef = useRef<THREE.Group>(null)
+  const leftLegRef = useRef<THREE.Group>(null)
+  const rightLegRef = useRef<THREE.Group>(null)
+  const leftArmRef = useRef<THREE.Group>(null)
+  const rightArmRef = useRef<THREE.Group>(null)
+
+  const goldMat = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: '#dfb54b',
+        metalness: 0.94,
+        roughness: 0.16,
+        clearcoat: 0.65,
+        clearcoatRoughness: 0.12,
+      }),
+    [],
+  )
+  const goldDarkMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: '#b08930',
+        metalness: 0.9,
+        roughness: 0.26,
+      }),
+    [],
+  )
+  const silverLegMat = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: '#c9d2d8',
+        metalness: 0.94,
+        roughness: 0.18,
+        clearcoat: 0.5,
+      }),
+    [],
+  )
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime * 2.5 + phase
+    // Characteristic stiff polite protocol-droid gait
+    const stride = Math.sin(t) * 0.22
+    if (leftLegRef.current) leftLegRef.current.rotation.x = stride
+    if (rightLegRef.current) rightLegRef.current.rotation.x = -stride
+    if (leftArmRef.current) {
+      leftArmRef.current.rotation.x = -0.35 - stride * 0.35
+      leftArmRef.current.rotation.z = 0.22 + Math.sin(t * 0.5) * 0.05
+    }
+    if (rightArmRef.current) {
+      rightArmRef.current.rotation.x = -0.45 + stride * 0.35
+      rightArmRef.current.rotation.z = -0.22 - Math.sin(t * 0.5) * 0.05
+    }
+    if (headRef.current) {
+      headRef.current.rotation.y = Math.sin(t * 0.4) * 0.22
+      headRef.current.rotation.z = Math.sin(t * 0.7) * 0.06
+    }
+    if (bodyRef.current) {
+      bodyRef.current.position.y = Math.abs(Math.sin(t)) * 0.018
+    }
+  })
+
+  return (
+    <group ref={bodyRef}>
+      {/* Sculpted golden chestplate & circular abdominal medallion */}
+      <mesh position={[0, 1.24, 0]} material={goldMat} castShadow>
+        <cylinderGeometry args={[0.22, 0.19, 0.38, 16]} />
+      </mesh>
+      <mesh position={[0, 1.28, 0.03]} scale={[1.18, 0.85, 0.78]} material={goldMat} castShadow>
+        <sphereGeometry args={[0.2, 16, 14]} />
+      </mesh>
+      {/* Iconic circular chest/belly medallion ring */}
+      <mesh position={[0, 1.13, 0.175]} material={goldDarkMat}>
+        <torusGeometry args={[0.072, 0.016, 8, 18]} />
+      </mesh>
+      <mesh position={[0, 1.13, 0.172]} material={goldMat}>
+        <cylinderGeometry args={[0.058, 0.058, 0.022, 14]} />
+      </mesh>
+
+      {/* Signature exposed dark mechanical midriff with multi-colored wiring */}
+      <mesh position={[0, 0.96, 0]}>
+        <cylinderGeometry args={[0.145, 0.14, 0.2, 14]} />
+        <meshStandardMaterial color="#16181c" roughness={0.72} metalness={0.45} />
+      </mesh>
+      {[
+        { color: '#c43a2e', x: -0.07, rot: 0.25 },
+        { color: '#3b7cc4', x: -0.02, rot: -0.18 },
+        { color: '#d8b448', x: 0.03, rot: 0.22 },
+        { color: '#6b757d', x: 0.08, rot: -0.25 },
+      ].map((wire, idx) => (
+        <mesh key={`wire-${idx}`} position={[wire.x, 0.96, 0.135]} rotation={[0, 0, wire.rot]}>
+          <cylinderGeometry args={[0.011, 0.011, 0.19, 6]} />
+          <meshStandardMaterial color={wire.color} roughness={0.5} metalness={0.35} />
+        </mesh>
+      ))}
+
+      {/* Golden pelvis & waist armor */}
+      <mesh position={[0, 0.81, 0]} material={goldMat} castShadow>
+        <cylinderGeometry args={[0.185, 0.15, 0.18, 14]} />
+      </mesh>
+
+      {/* Neck collar & articulated golden head */}
+      <mesh position={[0, 1.46, 0]} material={goldDarkMat}>
+        <cylinderGeometry args={[0.068, 0.085, 0.12, 12]} />
+      </mesh>
+      <group ref={headRef} position={[0, 1.62, 0]}>
+        {/* Sculpted ovoid protocol droid head */}
+        <mesh scale={[0.88, 1.12, 0.95]} material={goldMat} castShadow>
+          <sphereGeometry args={[0.155, 18, 16]} />
+        </mesh>
+        {/* Central vertical head crest ridge */}
+        <mesh position={[0, 0.08, 0]} material={goldDarkMat}>
+          <boxGeometry args={[0.024, 0.16, 0.24]} />
+        </mesh>
+        {/* Side ear discs */}
+        {[-0.135, 0.135].map((ex) => (
+          <mesh key={`ear-${ex}`} position={[ex, 0.0, 0]} rotation={[0, 0, Math.PI / 2]} material={goldDarkMat}>
+            <cylinderGeometry args={[0.055, 0.055, 0.03, 12]} />
+          </mesh>
+        ))}
+        {/* Recessed glowing amber photoreceptor eyes */}
+        {[-0.052, 0.052].map((ex) => (
+          <group key={`eye-${ex}`} position={[ex, 0.02, 0.132]}>
+            <mesh>
+              <torusGeometry args={[0.032, 0.008, 6, 14]} />
+              <meshStandardMaterial color="#8c6d24" metalness={0.88} roughness={0.25} />
+            </mesh>
+            <mesh>
+              <circleGeometry args={[0.028, 12]} />
+              <meshBasicMaterial color="#ffe482" toneMapped={false} />
+            </mesh>
+          </group>
+        ))}
+        {/* Narrow mouth vocabulator slot */}
+        <mesh position={[0, -0.065, 0.132]}>
+          <boxGeometry args={[0.065, 0.018, 0.015]} />
+          <meshStandardMaterial color="#181512" roughness={0.6} />
+        </mesh>
+      </group>
+
+      {/* Arms with signature elbow hydraulic piston struts */}
+      {[
+        { x: -0.25, ref: leftArmRef, side: -1 },
+        { x: 0.25, ref: rightArmRef, side: 1 },
+      ].map((arm) => (
+        <group key={`c3arm-${arm.x}`} ref={arm.ref} position={[arm.x, 1.37, 0]}>
+          {/* Shoulder bell */}
+          <mesh material={goldMat} castShadow>
+            <sphereGeometry args={[0.082, 12, 10]} />
+          </mesh>
+          {/* Upper arm */}
+          <mesh position={[0, -0.16, 0]} material={goldMat} castShadow>
+            <cylinderGeometry args={[0.056, 0.05, 0.26, 12]} />
+          </mesh>
+          {/* Forearm bent slightly forward in polite posture */}
+          <group position={[0, -0.29, 0.02]} rotation={[-0.65, 0, 0]}>
+            <mesh position={[0, -0.14, 0]} material={goldMat} castShadow>
+              <cylinderGeometry args={[0.052, 0.044, 0.26, 12]} />
+            </mesh>
+            {/* Iconic brass hydraulic elbow piston strut */}
+            <mesh position={[arm.side * 0.055, -0.02, -0.035]} rotation={[0.45, 0, 0]} material={goldDarkMat}>
+              <cylinderGeometry args={[0.012, 0.012, 0.19, 6]} />
+            </mesh>
+            {/* Articulated hand */}
+            <mesh position={[0, -0.3, 0.01]} material={goldDarkMat}>
+              <boxGeometry args={[0.055, 0.09, 0.085]} />
+            </mesh>
+          </group>
+        </group>
+      ))}
+
+      {/* Legs (right lower shin classic silver-gold detail + circular knee joints) */}
+      {[
+        { x: -0.1, ref: leftLegRef, isRight: false },
+        { x: 0.1, ref: rightLegRef, isRight: true },
+      ].map((leg) => (
+        <group key={`c3leg-${leg.x}`} ref={leg.ref} position={[leg.x, 0.74, 0]}>
+          <mesh position={[0, -0.19, 0]} material={goldMat} castShadow>
+            <cylinderGeometry args={[0.072, 0.06, 0.34, 12]} />
+          </mesh>
+          {/* Circular knee joint */}
+          <mesh position={[0, -0.38, 0.02]} rotation={[0, 0, Math.PI / 2]} material={goldDarkMat}>
+            <cylinderGeometry args={[0.062, 0.062, 0.11, 12]} />
+          </mesh>
+          {/* Lower leg (right leg has the famous classic OT silver lower shin!) */}
+          <mesh position={[0, -0.56, 0]} material={leg.isRight ? silverLegMat : goldMat} castShadow>
+            <cylinderGeometry args={[0.058, 0.05, 0.32, 12]} />
+          </mesh>
+          {/* Golden foot */}
+          <mesh position={[0, -0.73, 0.045]} material={goldMat} castShadow>
+            <boxGeometry args={[0.1, 0.07, 0.2]} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+function R2D2Model({ phase = 0 }: { phase?: number }) {
+  const domeRef = useRef<THREE.Group>(null)
+  const ledRef = useRef<THREE.MeshBasicMaterial>(null)
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime + phase
+    if (domeRef.current) {
+      domeRef.current.rotation.y = Math.sin(t * 1.15) * 0.55 + Math.sin(t * 2.7) * 0.15
+    }
+    if (ledRef.current) {
+      const blink = Math.sin(t * 5.2) > -0.2
+      ledRef.current.color.set(blink ? '#ff4f5e' : '#4a1820')
+    }
+  })
+
+  return (
+    <group>
+      {/* Tilted cylindrical white durasteel astromech body */}
+      <group position={[0, 0.54, 0]} rotation={[-0.14, 0, 0]}>
+        <mesh castShadow receiveShadow>
+          <cylinderGeometry args={[0.265, 0.265, 0.58, 24]} />
+          <meshStandardMaterial color="#e4e7e8" roughness={0.42} metalness={0.28} />
+        </mesh>
+        {/* Lower beveled skirt */}
+        <mesh position={[0, -0.33, 0]}>
+          <cylinderGeometry args={[0.26, 0.18, 0.1, 20]} />
+          <meshStandardMaterial color="#cfd5d8" roughness={0.48} metalness={0.38} />
+        </mesh>
+
+        {/* Iconic cobalt-blue horizontal front utility vents */}
+        {[0.17, 0.09].map((y, idx) => (
+          <mesh key={`vent-${idx}`} position={[0, y, 0.258]}>
+            <boxGeometry args={[0.24 - idx * 0.03, 0.036, 0.025]} />
+            <meshStandardMaterial color="#1d529c" roughness={0.36} metalness={0.45} />
+          </mesh>
+        ))}
+
+        {/* Dual recessed front heat-sink radiator ports (matching reference image) */}
+        {[-0.02, -0.14].map((y, idx) => (
+          <group key={`sink-${idx}`} position={[0, y, 0.255]}>
+            <mesh>
+              <boxGeometry args={[0.095, 0.088, 0.028]} />
+              <meshStandardMaterial color="#2a3238" roughness={0.5} metalness={0.65} />
+            </mesh>
+            <mesh position={[0, 0, 0.015]}>
+              <boxGeometry args={[0.072, 0.064, 0.01]} />
+              <meshStandardMaterial color="#6e777d" roughness={0.38} metalness={0.78} />
+            </mesh>
+          </group>
+        ))}
+
+        {/* Blue front utility frame & lower octagonal port */}
+        <mesh position={[-0.13, -0.12, 0.245]} rotation={[0, -0.45, 0]}>
+          <boxGeometry args={[0.055, 0.18, 0.02]} />
+          <meshStandardMaterial color="#1d529c" roughness={0.38} metalness={0.45} />
+        </mesh>
+        <mesh position={[0.13, -0.12, 0.245]} rotation={[0, 0.45, 0]}>
+          <boxGeometry args={[0.055, 0.18, 0.02]} />
+          <meshStandardMaterial color="#1d529c" roughness={0.38} metalness={0.45} />
+        </mesh>
+
+        {/* Brushed silver rotating dome */}
+        <group ref={domeRef} position={[0, 0.29, 0]}>
+          <mesh castShadow>
+            <sphereGeometry args={[0.265, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <meshPhysicalMaterial
+              color="#cfd7dc"
+              metalness={0.9}
+              roughness={0.18}
+              clearcoat={0.6}
+              clearcoatRoughness={0.14}
+            />
+          </mesh>
+          {/* Blue dome crown ring & radial blue trapezoid panels */}
+          <mesh position={[0, 0.025, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.26, 0.018, 8, 24]} />
+            <meshStandardMaterial color="#1d529c" roughness={0.35} metalness={0.52} />
+          </mesh>
+          {[0, 0.65, 1.3, 1.95, 2.6, 3.25, 3.9, 4.55, 5.2, 5.8].map((a) => (
+            <mesh key={`dp-${a}`} position={[Math.sin(a) * 0.245, 0.085, Math.cos(a) * 0.245]} rotation={[0, a, 0]}>
+              <boxGeometry args={[0.068, 0.075, 0.022]} />
+              <meshStandardMaterial color="#1e539e" roughness={0.36} metalness={0.48} />
+            </mesh>
+          ))}
+          {/* Prominent black radar photoreceptor eye */}
+          <mesh position={[0, 0.145, 0.228]} rotation={[-0.35, 0, 0]}>
+            <boxGeometry args={[0.095, 0.088, 0.045]} />
+            <meshStandardMaterial color="#1d529c" roughness={0.35} metalness={0.5} />
+          </mesh>
+          <mesh position={[0, 0.148, 0.252]} rotation={[Math.PI / 2 - 0.35, 0, 0]}>
+            <cylinderGeometry args={[0.032, 0.035, 0.032, 14]} />
+            <meshPhysicalMaterial color="#0b0e12" roughness={0.08} metalness={0.85} clearcoat={1} />
+          </mesh>
+          {/* Glowing red/pink logic status LED (exact match to reference) */}
+          <mesh position={[0.025, 0.068, 0.262]}>
+            <sphereGeometry args={[0.024, 10, 10]} />
+            <meshBasicMaterial ref={ledRef} color="#ff4f5e" toneMapped={false} />
+          </mesh>
+          {/* Silver holoprojector lens */}
+          <mesh position={[0.105, 0.075, 0.242]} rotation={[Math.PI / 2, 0.3, 0]}>
+            <cylinderGeometry args={[0.028, 0.032, 0.045, 12]} />
+            <meshStandardMaterial color="#9ea8ae" roughness={0.25} metalness={0.88} />
+          </mesh>
+        </group>
+      </group>
+
+      {/* Twin side legs with blue accents, trapezoidal feet & copper hydraulic cables */}
+      {[-0.32, 0.32].map((lx) => (
+        <group key={`r2leg-${lx}`} position={[lx, 0, 0]}>
+          {/* Shoulder hub */}
+          <mesh position={[0, 0.68, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+            <cylinderGeometry args={[0.105, 0.105, 0.1, 16]} />
+            <meshStandardMaterial color="#dfe3e5" roughness={0.4} metalness={0.32} />
+          </mesh>
+          {/* Main leg strut */}
+          <mesh position={[0, 0.39, 0]} castShadow>
+            <boxGeometry args={[0.095, 0.56, 0.14]} />
+            <meshStandardMaterial color="#e2e6e8" roughness={0.42} metalness={0.3} />
+          </mesh>
+          {/* Blue vertical leg trim */}
+          <mesh position={[lx < 0 ? -0.05 : 0.05, 0.39, 0]}>
+            <boxGeometry args={[0.015, 0.42, 0.065]} />
+            <meshStandardMaterial color="#1d529c" roughness={0.36} metalness={0.48} />
+          </mesh>
+          {/* Angled trapezoidal foot */}
+          <mesh position={[0, 0.08, 0.01]} castShadow>
+            <cylinderGeometry args={[0.085, 0.14, 0.16, 4]} />
+            <meshStandardMaterial color="#dce0e2" roughness={0.45} metalness={0.34} />
+          </mesh>
+          {/* Copper hydraulic power cable on ankle */}
+          <mesh position={[lx < 0 ? 0.04 : -0.04, 0.11, 0.08]} rotation={[0.4, 0, 0]}>
+            <cylinderGeometry args={[0.012, 0.012, 0.11, 6]} />
+            <meshStandardMaterial color="#a86d3b" roughness={0.35} metalness={0.82} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Angled center third rolling foot */}
+      <group position={[0, 0.1, 0.22]}>
+        <mesh position={[0, 0.1, -0.05]} rotation={[0.35, 0, 0]}>
+          <boxGeometry args={[0.08, 0.22, 0.08]} />
+          <meshStandardMaterial color="#cfd5d8" roughness={0.45} metalness={0.42} />
+        </mesh>
+        <mesh position={[0, 0, 0.01]} castShadow>
+          <cylinderGeometry args={[0.075, 0.125, 0.14, 4]} />
+          <meshStandardMaterial color="#dce0e2" roughness={0.45} metalness={0.34} />
+        </mesh>
+      </group>
+    </group>
+  )
+}
+
+export function DroidDuoWalk() {
+  const groupRef = useRef<THREE.Group>(null)
+  const [tip, setTip] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const tipTimer = useRef(0)
+  const progress = useRef(18)
+  useCursor(hovered)
+
+  // Prominent sidewalk promenade right along Central Plaza & Main Avenue South
+  const waypoints = useMemo<[number, number][]>(
+    () => [
+      [-55, 8.6],
+      [55, 8.6],
+      [55, 11.4],
+      [-55, 11.4],
+    ],
+    [],
+  )
+
+  const segments = useMemo(() => {
+    const out: { ax: number; az: number; bx: number; bz: number; len: number }[] = []
+    let total = 0
+    for (let i = 0; i < waypoints.length; i += 1) {
+      const [ax, az] = waypoints[i]
+      const [bx, bz] = waypoints[(i + 1) % waypoints.length]
+      const len = Math.hypot(bx - ax, bz - az)
+      out.push({ ax, az, bx, bz, len })
+      total += len
+    }
+    return { out, total }
+  }, [waypoints])
+
+  useFrame((_, delta) => {
+    const step = Math.min(delta, 0.1)
+    if (tipTimer.current > 0) {
+      tipTimer.current = Math.max(0, tipTimer.current - step)
+      if (tipTimer.current === 0) setTip(false)
+    }
+
+    progress.current = (progress.current + 1.35 * step) % segments.total
+    let rem = progress.current
+    let x = -55
+    let z = 8.6
+    let tx = 1
+    let tz = 0
+    for (const seg of segments.out) {
+      if (rem <= seg.len) {
+        const t = rem / seg.len
+        x = seg.ax + (seg.bx - seg.ax) * t
+        z = seg.az + (seg.bz - seg.az) * t
+        tx = (seg.bx - seg.ax) / seg.len
+        tz = (seg.bz - seg.az) / seg.len
+        break
+      }
+      rem -= seg.len
+    }
+
+    if (groupRef.current) {
+      groupRef.current.position.set(x, 0.04, z)
+      const targetYaw = Math.atan2(tx, tz)
+      const diff = Math.atan2(
+        Math.sin(targetYaw - groupRef.current.rotation.y),
+        Math.cos(targetYaw - groupRef.current.rotation.y),
+      )
+      groupRef.current.rotation.y += diff * Math.min(1, step * 6)
+    }
+  })
+
+  return (
+    <group
+      ref={groupRef}
+      position={[-37, 0.04, 8.6]}
+      scale={1.15}
+      onPointerOver={(event) => {
+        event.stopPropagation()
+        setHovered(true)
+      }}
+      onPointerOut={() => setHovered(false)}
+      onClick={(event) => {
+        event.stopPropagation()
+        tipTimer.current = 4.2
+        setTip(true)
+      }}
+    >
+      {/* C-3PO walking slightly ahead on the left */}
+      <group position={[-0.42, 0, 0.12]}>
+        <C3POModel phase={0.4} />
+      </group>
+      {/* R2-D2 rolling right beside C-3PO */}
+      <group position={[0.48, 0, -0.1]}>
+        <R2D2Model phase={1.1} />
+      </group>
+      {/* Click hitbox */}
+      <mesh position={[0, 1.0, 0]}>
+        <sphereGeometry args={[1.4, 10, 10]} />
+        <meshBasicMaterial transparent opacity={0.001} depthWrite={false} />
+      </mesh>
+      {tip && (
+        <Html position={[0, 2.55, 0]} center zIndexRange={[18, 0]} style={{ pointerEvents: 'none' }}>
+          <div className="easter-tip">¡Oh, cielos! R2, espera. — Beep-boop!</div>
+        </Html>
+      )}
+    </group>
+  )
+}
+

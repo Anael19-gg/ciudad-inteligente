@@ -485,12 +485,21 @@ export function TrafficVehicles() {
   return (
     <group>
       {/* Avenida principal: carriles con semáforos */}
+      <RouteVehicle route={AVENUE_EAST_OUTER} start={40} speed={9.2} kind="car" variant="sedan" color="#3f5d7a" />
       <RouteVehicle route={AVENUE_EAST_OUTER} start={150} speed={9.2} kind="car" variant="sedan" color="#aebfc6" />
-      <RouteVehicle route={AVENUE_EAST_INNER} start={220} speed={6.4} kind="bus" color="#c1d0d5" />
+      <RouteVehicle route={AVENUE_EAST_OUTER} start={230} speed={9.2} kind="car" variant="compact" color="#8e4343" />
+      <RouteVehicle route={AVENUE_EAST_OUTER} start={300} speed={9.2} kind="car" variant="taxi" color="#d4b44a" />
+      <RouteVehicle route={AVENUE_EAST_OUTER} start={395} speed={9.2} kind="car" variant="pickup" color="#4d6859" />
+      <RouteVehicle route={AVENUE_EAST_INNER} start={90} speed={6.4} kind="bus" color="#c1d0d5" />
+      <RouteVehicle route={AVENUE_EAST_INNER} start={220} speed={6.4} kind="bus" color="#b2c4cc" />
+      <RouteVehicle route={AVENUE_EAST_INNER} start={360} speed={6.4} kind="car" variant="sedan" color="#cfd6da" />
+      <RouteVehicle route={AVENUE_WEST_OUTER} start={55} speed={8.8} kind="car" variant="taxi" color="#d4b44a" />
       <RouteVehicle route={AVENUE_WEST_OUTER} start={165} speed={8.8} kind="car" variant="security" color="#596b74" />
-      <RouteVehicle route={AVENUE_WEST_INNER} start={260} speed={6.1} kind="bus" color="#b6c5cb" />
-      <RouteVehicle route={AVENUE_EAST_OUTER} start={300} speed={9.2} kind="car" variant="taxi" color="#b9a56f" />
+      <RouteVehicle route={AVENUE_WEST_OUTER} start={250} speed={8.8} kind="car" variant="sedan" color="#3c4c5c" />
       <RouteVehicle route={AVENUE_WEST_OUTER} start={320} speed={8.8} kind="car" variant="compact" color="#a6b6bd" />
+      <RouteVehicle route={AVENUE_WEST_OUTER} start={415} speed={8.8} kind="car" variant="pickup" color="#7a5b47" />
+      <RouteVehicle route={AVENUE_WEST_INNER} start={115} speed={6.1} kind="bus" color="#b6c5cb" />
+      <RouteVehicle route={AVENUE_WEST_INNER} start={260} speed={6.1} kind="bus" color="#c1d0d5" />
 
       {/* Anillo exterior: tráfico continuo en los cuatro cuadrantes */}
       <RouteVehicle route={WEST_NORTH} start={40} speed={7.4} kind="car" variant="compact" color="#a6b6bd" />
@@ -521,19 +530,26 @@ export function TrafficVehicles() {
       <RouteVehicle route={CENTER_SOUTH} start={330} speed={7.5} kind="car" variant="pickup" color="#8e9ba1" />
 
       {/* Anillo perimetral recto */}
-      <RouteVehicle route={RING_LOOP} start={50} speed={8.6} kind="car" variant="taxi" color="#b9a56f" />
+      <RouteVehicle route={RING_LOOP} start={50} speed={8.6} kind="car" variant="taxi" color="#d4b44a" />
+      <RouteVehicle route={RING_LOOP} start={210} speed={8.4} kind="car" variant="sedan" color="#3c546e" />
       <RouteVehicle route={RING_LOOP} start={390} speed={8.2} kind="car" variant="compact" color="#a6b6bd" />
+      <RouteVehicle route={RING_LOOP} start={560} speed={8.5} kind="car" variant="pickup" color="#7d4a44" />
       <RouteVehicle route={RING_LOOP} start={720} speed={8.8} kind="car" variant="security" color="#596b74" />
+      <RouteVehicle route={RING_LOOP} start={880} speed={8.3} kind="bus" color="#c1d0d5" />
       <RouteVehicle route={RING_LOOP} start={1030} speed={8.4} kind="car" variant="sedan" color="#b6c3c9" />
+      <RouteVehicle route={RING_LOOP} start={1190} speed={8.6} kind="car" variant="taxi" color="#d4b44a" />
 
       {/* Ciclovía continua sobre la avenida */}
+      <RouteVehicle route={BIKE_LOOP} start={55} speed={3.2} kind="bike" color="#84969e" jacket="#c46a52" />
+      <RouteVehicle route={BIKE_LOOP} start={130} speed={3.1} kind="bike" color="#84969e" jacket="#b18c6e" />
       <RouteVehicle route={BIKE_LOOP} start={200} speed={3.1} kind="bike" color="#84969e" jacket="#b7a16d" />
       <RouteVehicle route={BIKE_LOOP} start={230} speed={3.1} kind="bike" color="#94a6ad" jacket="#869fa4" />
-      <RouteVehicle route={BIKE_LOOP} start={430} speed={3.1} kind="bike" color="#84969e" jacket="#a5755c" />
-      <RouteVehicle route={BIKE_LOOP} start={630} speed={3.1} kind="bike" color="#94a6ad" jacket="#7f979c" />
       <RouteVehicle route={BIKE_LOOP} start={330} speed={2.9} kind="bike" color="#8a9da4" jacket="#9d8a63" />
-      <RouteVehicle route={BIKE_LOOP} start={130} speed={3.1} kind="bike" color="#84969e" jacket="#b18c6e" />
+      <RouteVehicle route={BIKE_LOOP} start={430} speed={3.1} kind="bike" color="#84969e" jacket="#a5755c" />
       <RouteVehicle route={BIKE_LOOP} start={500} speed={3.1} kind="bike" color="#94a6ad" jacket="#8b9fa4" />
+      <RouteVehicle route={BIKE_LOOP} start={570} speed={3.2} kind="bike" color="#8a9da4" jacket="#5f8c7a" />
+      <RouteVehicle route={BIKE_LOOP} start={630} speed={3.1} kind="bike" color="#94a6ad" jacket="#7f979c" />
+      <RouteVehicle route={BIKE_LOOP} start={710} speed={3.0} kind="bike" color="#84969e" jacket="#b88e5a" />
     </group>
   )
 }

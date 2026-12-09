@@ -989,12 +989,69 @@ const PEOPLE: { route: WalkRoute; start: number; speed: number; colors: PersonCo
   },
 ]
 
-const CROWD: CrowdPerson[] = PEOPLE.filter((person) => !person.vader).map(({ route, start, speed, colors }) => ({
-  route,
-  start,
-  speed,
-  colors,
-}))
+const EXTRA_COATS = [
+  '#b85d4b',
+  '#3e6385',
+  '#567862',
+  '#c49a58',
+  '#7c597a',
+  '#9e7356',
+  '#4f6f78',
+  '#c7b599',
+  '#8c4a4a',
+  '#445b72',
+  '#6a7f63',
+  '#b28b67',
+]
+const EXTRA_TROUSERS = ['#1f272e', '#263038', '#2c343a', '#1b2228', '#30363c']
+const EXTRA_SKINS = ['#d8b094', '#c5997d', '#a87d62', '#8c624a', '#e0be9f']
+const EXTRA_HAIRS = ['#1a1715', '#2c221b', '#4d3a28', '#1d2226', '#69533b']
+
+const EXTRA_CROWD: CrowdPerson[] = (() => {
+  const routes = [
+    { route: SOUTH_WALK, count: 22 },
+    { route: NORTH_WALK, count: 22 },
+    { route: PLAZA_WALK, count: 14 },
+    { route: HUB_WALK, count: 10 },
+    { route: FOREST_WALK, count: 10 },
+    { route: SCHOOL_WALK, count: 6 },
+    { route: CLINIC_WALK, count: 6 },
+    { route: MARKET_WALK, count: 8 },
+    { route: WEST_WALK, count: 8 },
+    { route: A_POND_WALK, count: 6 },
+    { route: B_POND_WALK, count: 6 },
+    { route: C_LAKE_WALK, count: 6 },
+  ]
+  const out: CrowdPerson[] = []
+  let idx = 0
+  for (const { route, count } of routes) {
+    for (let i = 0; i < count; i += 1) {
+      out.push({
+        route,
+        start: (route.total / count) * i + ((idx * 17) % 13),
+        speed: 1.05 + ((idx * 19) % 10) * 0.055,
+        colors: {
+          coat: EXTRA_COATS[idx % EXTRA_COATS.length],
+          trousers: EXTRA_TROUSERS[idx % EXTRA_TROUSERS.length],
+          skin: EXTRA_SKINS[idx % EXTRA_SKINS.length],
+          hair: EXTRA_HAIRS[idx % EXTRA_HAIRS.length],
+        },
+      })
+      idx += 1
+    }
+  }
+  return out
+})()
+
+const CROWD: CrowdPerson[] = [
+  ...PEOPLE.filter((person) => !person.vader).map(({ route, start, speed, colors }) => ({
+    route,
+    start,
+    speed,
+    colors,
+  })),
+  ...EXTRA_CROWD,
+]
 
 export function Pedestrians() {
   const vader = PEOPLE.find((person) => person.vader)

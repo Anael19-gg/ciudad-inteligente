@@ -16,6 +16,8 @@ import { CentralPlaza } from './CentralPlaza'
 import { MobilityHub } from './MobilityHub'
 import { StreetLife } from './StreetLife'
 import { TransitStation } from './TransitStation'
+import { PoliceChaseScene } from './PoliceChaseScene'
+import { UrbanLifeExtras } from './UrbanLifeExtras'
 import type { Vec3 } from '../../data/project'
 
 function makeRng(seed: number) {
@@ -2329,6 +2331,8 @@ export function City({ day = false }: { day?: boolean }) {
       <ForestPark day={day} />
       <StreetFurniture day={day} />
       <StreetLife day={day} />
+      <UrbanLifeExtras day={day} />
+      <PoliceChaseScene />
     </group>
   )
 }
